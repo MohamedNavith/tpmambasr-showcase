@@ -1,0 +1,74 @@
+name: Deploy showcase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/site
+      - name: Keep the published build on gh-pages
+        shell: bash
+        run: |
+          mkdir -p dist
+          tar -xf "$RUNNER_TEMP/site/artifact.tar" -C dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Use a separate index so only the contents of dist are committed.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/pages.index"
+          git --work-tree="$PWD/dist" add -f --all
+          tree=$(git write-tree)
+          parents=()
+          if git ls-remote --exit-code origin refs/heads/gh-pages; then
+            git fetch --depth=1 origin gh-pages
+            if [[ "$tree" == "$(git rev-parse 'FETCH_HEAD^{tree}')" ]]; then
+              exit 0
+            fi
+            parents=(-p FETCH_HEAD)
+          fi
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish ${GITHUB_SHA}")
+          git push origin "$commit:refs/heads/gh-pages"
+      # Branch pushes with GITHUB_TOKEN do not trigger a Pages build.
+      - name: Publish the same artifact to Pages
+        id: publish
+        uses: actions/deploy-pages@v4
