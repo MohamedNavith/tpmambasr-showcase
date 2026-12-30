@@ -1,122 +1,42 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const scenes = [
+  { id: 'Canon_012', psnr: '36.79', ssim: '0.9379', caption: 'Best result: seabirds against clouds, clean edge reconstruction', label: 'Best result' },
+  { id: 'Canon_041', psnr: '22.48', ssim: '0.6339', caption: 'Hardest case: architectural lattice panels, repetitive fine structure the model struggles with', label: 'Hardest case' },
+  { id: 'Nikon_039', psnr: '28.58', ssim: '0.8470', caption: 'Directional signage, text clarity and sharp edges', label: 'Text and edges' },
+  { id: 'Canon_008', psnr: '29.42', ssim: '0.8372', caption: 'Autumn foliage and traditional architecture, organic texture reconstruction', label: 'Natural texture' },
+]
+const pipeline = [
+  { name: 'TL', title: 'Local attention', detail: 'Standard windowed self-attention captures fine local detail inside small 16×16 patches.' },
+  { name: 'WSML', title: 'Window scanning', detail: 'Mamba-based scanning links those windows together (window sizes 16 and 32) without the cost of enlarging attention itself.' },
+  { name: 'GSML', title: 'Global scanning', detail: 'A global Mamba scan across the whole image captures long-range structure.' },
+  { name: 'AHFRM', title: 'High-frequency recovery', detail: 'Pulls high-frequency detail from the original unprocessed features to restore texture the Transformer/Mamba stages tend to blur.' },
+]
+const metrics = [ ['PSNR','29.43 dB','29.4296 dB'], ['SSIM','0.8325','0.8339'], ['LPIPS-Alex','0.2658','0.2646'], ['LPIPS-VGG','Not reported','0.3539'], ['Params','703K','703K (same released arch)'] ]
+const scales = [
+  { scale:'×2', values:['38.26 / 0.9616','34.09 / 0.9219','32.36 / 0.9019','33.17 / 0.9371','39.36 / 0.9786'], params:687, flops:238.1 },
+  { scale:'×3', values:['34.80 / 0.8645','30.68 / 0.8485','29.29 / 0.8104','29.06 / 0.8699','34.45 / 0.9500'], params:694, flops:105.6 },
+  { scale:'×4', values:['32.61 / 0.9000','28.90 / 0.7887','27.77 / 0.7432','26.87 / 0.8091','31.29 / 0.9185'], params:703, flops:63.0 },
+]
+const telemetry = [ ['GPU utilization','83–99%'], ['VRAM','6,374–6,626','of 8,151 MiB'], ['Temperature','63–80°C'], ['Power','66.6–73.5 W'], ['Core clock','2,602–2,797 MHz'] ]
+const roadmap = [
+  { title:'Rethink adaptive windowing', text:'The (16,32) fixed pair beat every adaptive variant tried because the router never diversified. Next: explore a different window-size search space and a training signal that rewards diversity, rather than abandoning the idea.' },
+  { title:'Extend to motion and video', text:'Temporal consistency across frames is currently out of scope. Video super-resolution is explicitly deferred until the image-based experiments are better understood.' },
+  { title:'Close the real-time inference gap', text:'The published inference time is ~124 ms/frame at 1280×720 on an RTX 4090, versus ~16 ms/frame needed for real-time video. That is roughly 7.75× too slow for the target; game-content upscaling remains a future application, not a current capability.' },
+]
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function ImageCell({scene, variant, hero=false}: {scene:number;variant:'lr'|'sr'|'gt';hero?:boolean}) {
+  const label = variant === 'lr' ? 'LR input' : variant === 'sr' ? 'SR output' : 'GT reference'
+  return <figure className={`image-cell ${variant}`}><div className="image-label"><span className="signal-dot"/>{label}<span className="scale-label">{variant==='lr'?'Native LR': '×4'}</span></div><img src={`${import.meta.env.BASE_URL}assets/compare/scene${scene}-${variant}.webp`} alt={`${scenes[scene-1].id} — ${label}, aligned image crop`} loading={hero?'eager':'lazy'}/></figure>
 }
-
+function SectionHeading({title, text}:{title:string;text?:string}) {return <div className="section-heading"><h2>{title}</h2>{text && <p>{text}</p>}</div>}
+function Hero(){return <section id="overview" className="hero page-width"><div className="hero-copy"><h1>T-PMambaSR<br/><span>Reproduced, fine-tuned, and stress-tested</span> on a single laptop GPU.</h1><p>Fine-tuned on RealSRv3 for 200,000 updates on an RTX 5050 laptop GPU, matching the paper’s own published benchmark.</p><div className="actions"><a className="primary-link" href="https://doi.org/10.1109/TIP.2026.3721353" target="_blank" rel="noreferrer">Read the paper</a><a className="secondary-link" href="https://github.com/IVIPLab/T-PMambaSR" target="_blank" rel="noreferrer">View code <span>(authors’ original repo)</span></a></div></div><div className="hero-comparison"><div className="comparison-grid two"><ImageCell scene={1} variant="lr" hero/><ImageCell scene={1} variant="sr" hero/></div><div className="comparison-caption"><span>Canon_012 — aligned ×4 crop comparison</span><strong className="mono">36.79 dB PSNR</strong></div></div></section>}
+function Architecture(){return <section id="architecture" className="section page-width"><SectionHeading title="How the architecture works" text="Local detail, cross-window interaction, global structure, and high-frequency recovery in one lightweight network."/><ol className="pipeline">{pipeline.map((stage,i)=><li key={stage.name}><div className="pipeline-top"><span className="step-num">{i+1}</span><span className="stage-code">{stage.name}</span></div><div className={`stage-visual stage-${i}`} aria-hidden="true">{Array.from({length:16},(_,j)=><i key={j}/>)}</div><h3>{stage.title}</h3><p>{stage.detail}</p></li>)}</ol></section>}
+function Run(){return <section id="run" className="section page-width"><SectionHeading title="What I actually ran"/><div className="stats"><div><strong>200,000</strong><p>Optimizer updates, fine-tuning the authors’ released ×4 weights on RealSRv3.</p></div><div><strong>4d 0h 45m</strong><p>Wall-clock training time on a single RTX 5050 laptop GPU (~8GB VRAM), FP32, effective batch 32.</p></div><div><strong className="amber">29.43 dB</strong><p>PSNR on the official 100-image RealSRv3 test, matching the paper’s result of 29.43 dB / 0.8325 SSIM.</p></div></div><div className="run-table panel"><table><thead><tr><th>Metric</th><th>Paper (Table II)</th><th>This run</th></tr></thead><tbody>{metrics.map(([metric,paper,run])=><tr key={metric}><th scope="row">{metric}</th><td className="mono">{paper}</td><td className="mono amber">{run}</td></tr>)}</tbody></table><p className="caption">Trained on a laptop GPU the authors did not use (they trained on 2× RTX 4090s).</p></div><div className="gallery-heading"><h3>Four scenes from the original evaluation</h3><p>Original full-image PSNR/SSIM; aligned crops show the LR, recovered SR, and ground-truth reference.</p></div><div className="gallery">{scenes.map((scene,i)=><article className="scene" key={scene.id}><div className="scene-header"><div><h4 className="mono">{scene.id}</h4><p>{scene.caption}</p></div><div className="scene-metrics mono"><span><b>{scene.psnr} dB</b> PSNR</span><span><b>{scene.ssim}</b> SSIM</span></div></div><div className="comparison-grid three"><ImageCell scene={i+1} variant="lr"/><ImageCell scene={i+1} variant="sr"/><ImageCell scene={i+1} variant="gt"/></div></article>)}</div></section>}
+function Benchmarks(){return <section id="benchmarks" className="section page-width"><SectionHeading title="Published benchmarks" text="Paper Table I — PSNR (dB) / SSIM across five standard datasets. These are the authors’ reported results, not a new evaluation."/><div className="panel table-scroll"><table className="bench-table"><thead><tr><th>Dataset</th>{scales.map(s=><th key={s.scale}>{s.scale}</th>)}</tr></thead><tbody>{['Set5','Set14','BSD100','Urban100','Manga109'].map((name,i)=><tr key={name}><th scope="row">{name}</th>{scales.map(s=><td key={s.scale} className="mono amber">{s.values[i]}</td>)}</tr>)}<tr><th scope="row">Parameters</th>{scales.map(s=><td key={s.scale} className="mono cyan">{s.params}K</td>)}</tr><tr><th scope="row">FLOPs</th>{scales.map(s=><td key={s.scale} className="mono cyan">{s.flops.toFixed(1)}G</td>)}</tr></tbody></table></div><div className="benchmark-bottom"><div className="benchmark-note"><h3>Efficiency at ×4</h3><p>Fewest parameters of any compared Transformer/Mamba method at ×4, and fastest inference among the compared Mamba-based competitors.</p><p className="caption">Paper-reported inference latency; lower is better.</p></div><div className="latency-chart panel" role="img" aria-label="Inference latency in milliseconds: T-PMambaSR 124, MaIR-Tiny 242, MaIR-Small 425">{[['T-PMambaSR',124],['MaIR-Tiny',242],['MaIR-Small',425]].map(([name,value])=><div className="chart-row" key={name}><div><span>{name}</span><b className="mono cyan">{value} ms</b></div><div className="bar-track"><span style={{width:`${Number(value)/425*100}%`}}/></div></div>)}</div></div></section>}
+function Experiments(){return <section id="experiments" className="section page-width"><SectionHeading title="Experiments and decisions" text="Two follow-up ablations on RealSRv3 Val40. Neither justified replacing the frozen reference configuration."/><div className="experiments"><article className="experiment"><div className="experiment-head"><h3>Adaptive window routing</h3><span className="verdict">NO-GO</span></div><p>Tested at 1k then 2k updates on RealSRv3 Val40. Soft routing gained <b className="mono amber">+0.0051 dB</b> over the matched fixed-window control, with the same SSIM, but cost <b className="mono cyan">15.6% more latency</b>.</p><p>The router never chose anything but the <span className="mono">(16,32)</span> pair across all 40 images.</p><div className="decision">Kept fixed windows for now.</div></article><article className="experiment"><div className="experiment-head"><h3>Edge-aware loss</h3><span className="verdict">DROP</span></div><p><span className="mono">L1 + 0.2×GradL1</span>, 2k updates.</p><div className="delta-grid"><div><strong className="mono amber">+0.00198 dB</strong><span>PSNR gain</span></div><div><strong className="mono">−0.00008</strong><span>SSIM change</span></div></div><p>Still <b className="mono">0.0263 dB</b> behind the frozen reference.</p><div className="decision">Dropped the added loss.</div></article></div></section>}
+function Telemetry(){return <section id="telemetry" className="section page-width"><SectionHeading title="Training telemetry" text="Observed operating ranges from the RTX 5050 laptop GPU during training, not a reconstructed time series."/><div className="telemetry panel">{telemetry.map(([name,value,extra])=><div key={name}><p>{name}</p><strong className="mono">{value}</strong>{extra&&<span className="mono">{extra}</span>}</div>)}</div></section>}
+function Reproducibility(){return <section id="reproducibility" className="section page-width"><div className="repro"><SectionHeading title="Reproducibility"/><div><p>Checkpoint and training-state SHA-256 hashes and the exact configuration sequence were recorded in the training logs. After a complete drive loss, recovered artifacts and logs made it possible to verify the 200,000-update checkpoint independently against its recorded SHA-256 hash.</p><div className="hash-box"><span>Verified checkpoint: <b className="mono">net_g_200000.pth</b></span><code>e062810caa0bd628a86cd2586152fb18eacd04ce1b2cd4f79bfaf20a6286567b</code></div></div></div></section>}
+function Roadmap(){return <section id="roadmap" className="section page-width"><SectionHeading title="What’s next"/><ol className="roadmap">{roadmap.map((item,i)=><li key={item.title}><span className="step-num">{i+1}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ol></section>}
+function App(){return <><header className="site-header"><div className="page-width header-inner"><a href="#overview" className="wordmark">T-PMambaSR<span>Research showcase</span></a><nav aria-label="Primary navigation"><a href="#architecture">Architecture</a><a href="#run">Results</a><a href="#benchmarks">Benchmarks</a><a href="#experiments">Experiments</a><a href="#roadmap">Roadmap</a></nav></div></header><main><Hero/><Architecture/><Run/><Benchmarks/><Experiments/><Telemetry/><Reproducibility/><Roadmap/></main><footer className="page-width site-footer"><span>T-PMambaSR research showcase</span><a href="#overview">Back to top</a></footer></>}
 export default App
